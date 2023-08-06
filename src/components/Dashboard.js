@@ -4,7 +4,6 @@ import {
   Toolbar,
   IconButton,
   Typography,
-  Grid,
   Paper,
   BottomNavigation,
   BottomNavigationAction,
@@ -15,6 +14,7 @@ import LineChartComponent from "./LineChartComponent";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import ReportIcon from "@mui/icons-material/Report";
 import SettingsIcon from "@mui/icons-material/Settings";
+import Reports from "./Reports";
 
 const Dashboard = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -52,39 +52,56 @@ const Dashboard = () => {
                 padding: "20px", // Add equidistant padding
                 justifyContent: "center", // Center horizontally
                 alignItems: "center", // Center vertically
-              }}
-            >
+              }}>
               <div>
                 <Paper elevation={3} style={{ padding: "16px" }}>
-                  <Typography variant="h6">Chart 1</Typography>
+                  <Typography variant="h6">pH</Typography>
                   <div style={{ marginTop: "16px" }}>
-                    <LineChartComponent data={data} dataKey1="pv" dataKey2="uv" />
+                    <LineChartComponent
+                      data={data}
+                      dataKey1="pv"
+                      dataKey2="uv"
+                    />
                   </div>
                 </Paper>
               </div>
               <div>
                 <Paper elevation={3} style={{ padding: "16px" }}>
-                  <Typography variant="h6">Chart 2</Typography>
+                  <Typography variant="h6">Dissolved Oxygen(mg/L)</Typography>
                   <div style={{ marginTop: "16px" }}>
-                    <LineChartComponent data={data} dataKey1="pv" dataKey2="amt" />
+                    <LineChartComponent
+                      data={data}
+                      dataKey1="pv"
+                      dataKey2="amt"
+                    />
                   </div>
                 </Paper>
               </div>
               <div>
                 <Paper elevation={3} style={{ padding: "16px" }}>
-                  <Typography variant="h6">Chart 3</Typography>
+                  <Typography variant="h6">
+                    Electrical Conductivity(μS)
+                  </Typography>
                   <div style={{ marginTop: "16px" }}>
-                    <LineChartComponent data={data} dataKey1="uv" dataKey2="amt" />
+                    <LineChartComponent
+                      data={data}
+                      dataKey1="uv"
+                      dataKey2="amt"
+                    />
                   </div>
                 </Paper>
               </div>
               <div>
-              <Paper elevation={3} style={{ padding: "16px" }}>
-                <Typography variant="h6">Chart 4</Typography>
-                <div style={{ marginTop: "16px" }}>
-                  <LineChartComponent data={data} dataKey1="amt" dataKey2="uv" />
-                </div>
-              </Paper>
+                <Paper elevation={3} style={{ padding: "16px" }}>
+                  <Typography variant="h6">Chart 4</Typography>
+                  <div style={{ marginTop: "16px" }}>
+                    <LineChartComponent
+                      data={data}
+                      dataKey1="amt"
+                      dataKey2="uv"
+                    />
+                  </div>
+                </Paper>
               </div>
             </div>
           </div>
@@ -93,30 +110,27 @@ const Dashboard = () => {
         return (
           <div
             style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "16px",
-            padding: "20px", // Add equidistant padding
-            justifyContent: "center", // Center horizontally
-            alignItems: "center", // Center vertically
-          }}
-          >
-            {/* Render your Reports content here */}
-            <Typography variant="h6">Reports Content</Typography>
+              display: "flex",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "16px",
+              padding: "20px", // Add equidistant padding
+              justifyContent: "center", // Center horizontally
+              alignItems: "center", // Center vertically
+            }}>
+            <Reports />
           </div>
         );
       case "settings":
         return (
           <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "16px",
-            padding: "20px", // Add equidistant padding
-            justifyContent: "center", // Center horizontally
-            alignItems: "center", // Center vertically
-          }}
-          >
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "16px",
+              padding: "20px", // Add equidistant padding
+              justifyContent: "center", // Center horizontally
+              alignItems: "center", // Center vertically
+            }}>
             {/* Render your Settings content here */}
             <Typography variant="h6">Settings Content</Typography>
           </div>
@@ -125,7 +139,7 @@ const Dashboard = () => {
         return null;
     }
   };
-  
+
   return (
     <div>
       <AppBar position="static">
@@ -140,17 +154,28 @@ const Dashboard = () => {
           <Typography variant="h6">Dashboard</Typography>
         </Toolbar>
       </AppBar>
-      <DrawerComponent open={drawerOpen} onClose={handleDrawerToggle} />   
+      <DrawerComponent open={drawerOpen} onClose={handleDrawerToggle} />
       {renderContent()}
       <BottomNavigation
         value={selectedTab}
         onChange={handleTabChange}
         showLabels
-        style={{ position: "fixed", bottom: 0, width: "100%" }}
-      >
-        <BottomNavigationAction label="Dashboard" value="dashboard" icon={<DashboardIcon />} />
-        <BottomNavigationAction label="Reports" value="reports" icon={<ReportIcon />} />
-        <BottomNavigationAction label="Settings" value="settings" icon={<SettingsIcon />} />
+        style={{ position: "fixed", bottom: 0, width: "100%" }}>
+        <BottomNavigationAction
+          label="Dashboard"
+          value="dashboard"
+          icon={<DashboardIcon />}
+        />
+        <BottomNavigationAction
+          label="Reports"
+          value="reports"
+          icon={<ReportIcon />}
+        />
+        <BottomNavigationAction
+          label="Settings"
+          value="settings"
+          icon={<SettingsIcon />}
+        />
       </BottomNavigation>
     </div>
   );

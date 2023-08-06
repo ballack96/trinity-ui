@@ -1,11 +1,9 @@
 import React from 'react';
-import Dashboard from './components/Dashboard';
-import Sidebar from './components/Sidebar';
+import Dashboard from "./components/Dashboard";
 
 function App() {
   return (
     <div>
-      {/* <Sidebar /> */}
       <Dashboard />
     </div>
   );
