@@ -12,9 +12,10 @@ import MenuIcon from "@mui/icons-material/Menu";
 import DrawerComponent from "./Drawer";
 import LineChartComponent from "./LineChartComponent";
 import DashboardIcon from "@mui/icons-material/Dashboard";
+import Reports from "./Reports";
 import ReportIcon from "@mui/icons-material/Report";
 import SettingsIcon from "@mui/icons-material/Settings";
-import Reports from "./Reports";
+import DeviceHubIcon from "@mui/icons-material/DeviceHub";
 
 const Dashboard = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -120,7 +121,7 @@ const Dashboard = () => {
             <Reports />
           </div>
         );
-      case "settings":
+      case "device":
         return (
           <div
             style={{
@@ -172,9 +173,9 @@ const Dashboard = () => {
           icon={<ReportIcon />}
         />
         <BottomNavigationAction
-          label="Settings"
-          value="settings"
-          icon={<SettingsIcon />}
+          label="Device"
+          value="device"
+          icon={<DeviceHubIcon />}
         />
       </BottomNavigation>
     </div>
