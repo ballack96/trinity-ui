@@ -2,11 +2,12 @@ import React, { useState, useEffect } from "react";
 import {
   Paper,
   TextField,
-  Grid,
   Typography,
   Button,
   CircularProgress,
 } from "@mui/material";
+import { MapContainer, TileLayer, Marker } from "react-leaflet";
+import "leaflet/dist/leaflet.css"; // Import Leaflet CSS
 
 const Reports = () => {
   const fieldDescriptions = {
@@ -33,6 +34,8 @@ const Reports = () => {
     turbidity: "",
   });
 
+  const center = [51.505, -0.09]; // Specify your map center
+
   const handleChange = (event) => {
     const { name, value } = event.target;
     setValues((prevValues) => ({ ...prevValues, [name]: value }));
@@ -45,13 +48,27 @@ const Reports = () => {
   };
 
   const [isLoading, setIsLoading] = useState(false);
+  const [userLocation, setUserLocation] = useState(null);
 
   // Simulate data loading with a useEffect
   useEffect(() => {
     setIsLoading(true);
-    setTimeout(() => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          setUserLocation({ latitude, longitude });
+          setIsLoading(false);
+        },
+        (error) => {
+          console.error("Error getting user location:", error);
+          setIsLoading(false);
+        }
+      );
+    } else {
+      console.error("Geolocation is not supported by this browser.");
       setIsLoading(false);
-    }, 2000); // Simulate a 2-second loading time
+    }
   }, []);
 
   return (
@@ -109,8 +126,18 @@ const Reports = () => {
             <CircularProgress />
           </div>
         ) : (
-          // Your actual content when not loading
-          <div>{/* ... your content */}</div>
+          <div style={{ width: "100%", height: "50%" }}>
+            <MapContainer
+              center={center}
+              zoom={13}
+              style={{ width: "100%", height: "100%" }}>
+              <TileLayer
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              />
+              <Marker position={center} />
+            </MapContainer>
+          </div>
         )}
       </Paper>
     </div>
