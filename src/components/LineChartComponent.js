@@ -1,16 +1,30 @@
 import React from "react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+} from "recharts";
 
-const LineChartComponent = ({ data, dataKey1, dataKey2 }) => {
+const LineChartComponent = ({ data, dataKey, yAxisLabel }) => {
+  const formatTimestamp = (timestamp) => {
+    const date = new Date(timestamp);
+    return `${date.getHours()}:${date.getMinutes()}`;
+  };
+
   return (
-    <LineChart width={500} height={300} data={data}>
+    <LineChart width={600} height={300} data={data}>
       <CartesianGrid strokeDasharray="3 3" />
-      <XAxis dataKey="name" />
-      <YAxis />
+      <XAxis dataKey="RecordDateUTC" tickFormatter={formatTimestamp} />
+      <YAxis
+        label={{ value: yAxisLabel, angle: -90, position: "insideLeft" }}
+      />
       <Tooltip />
       <Legend />
-      <Line type="monotone" dataKey={dataKey1} stroke="#8884d8" />
-      <Line type="monotone" dataKey={dataKey2} stroke="#82ca9d" />
+      <Line type="monotone" dataKey={dataKey} stroke="#8884d8" />
     </LineChart>
   );
 };

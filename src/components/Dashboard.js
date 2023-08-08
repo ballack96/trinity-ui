@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   AppBar,
   Toolbar,
@@ -14,30 +14,55 @@ import LineChartComponent from "./LineChartComponent";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import Reports from "./Reports";
 import ReportIcon from "@mui/icons-material/Report";
-import SettingsIcon from "@mui/icons-material/Settings";
 import DeviceHubIcon from "@mui/icons-material/DeviceHub";
+import LineChart from "./LineChart";
 
 const Dashboard = () => {
+  //API source:
+
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedTab, setSelectedTab] = useState("dashboard");
+  const [phData, setPhData] = useState([]);
+  const [doData, setDoData] = useState([]);
+  const [ecData, setEcData] = useState([]);
 
   const handleDrawerToggle = () => {
     setDrawerOpen(!drawerOpen);
   };
 
-  const data = [
-    { name: "Jan", uv: 4000, pv: 2400, amt: 2400 },
-    { name: "Feb", uv: 3000, pv: 1398, amt: 2210 },
-    { name: "Mar", uv: 2000, pv: 9800, amt: 2290 },
-    { name: "Apr", uv: 2780, pv: 3908, amt: 2000 },
-    { name: "May", uv: 1890, pv: 4800, amt: 2181 },
-    { name: "Jun", uv: 2390, pv: 3800, amt: 2500 },
-    { name: "Jul", uv: 3490, pv: 4300, amt: 2100 },
-  ];
-
   const handleTabChange = (event, newValue) => {
     setSelectedTab(newValue);
   };
+
+  // Fetch data from the URL for a specific sensor type
+  const fetchData = async (sensorType, setDataFunction) => {
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:5000/last_n_values?sensor_type=${sensorType}`
+      );
+      const data = await response.json();
+      setDataFunction(data);
+    } catch (error) {
+      console.error(`Error fetching ${sensorType} data:`, error);
+    }
+  };
+
+  useEffect(() => {
+    // Fetch pH data
+    fetch("http://127.0.0.1:5000/last_n_values?sensor_type=pH")
+      .then((response) => response.json())
+      .then((data) => setPhData(data.last_n_values));
+
+    // Fetch DO data
+    fetch("http://127.0.0.1:5000/last_n_values?sensor_type=DO")
+      .then((response) => response.json())
+      .then((data) => setDoData(data.last_n_values));
+
+    // Fetch EC data
+    fetch("http://127.0.0.1:5000/last_n_values?sensor_type=EC")
+      .then((response) => response.json())
+      .then((data) => setEcData(data.last_n_values));
+  }, []);
 
   const renderContent = () => {
     switch (selectedTab) {
@@ -59,9 +84,9 @@ const Dashboard = () => {
                   <Typography variant="h6">pH</Typography>
                   <div style={{ marginTop: "16px" }}>
                     <LineChartComponent
-                      data={data}
-                      dataKey1="pv"
-                      dataKey2="uv"
+                      data={phData}
+                      dataKey="lastReading"
+                      yAxisLabel="pH"
                     />
                   </div>
                 </Paper>
@@ -71,9 +96,9 @@ const Dashboard = () => {
                   <Typography variant="h6">Dissolved Oxygen(mg/L)</Typography>
                   <div style={{ marginTop: "16px" }}>
                     <LineChartComponent
-                      data={data}
-                      dataKey1="pv"
-                      dataKey2="amt"
+                      data={doData}
+                      dataKey="lastReading"
+                      yAxisLabel="DO"
                     />
                   </div>
                 </Paper>
@@ -85,22 +110,23 @@ const Dashboard = () => {
                   </Typography>
                   <div style={{ marginTop: "16px" }}>
                     <LineChartComponent
-                      data={data}
-                      dataKey1="uv"
-                      dataKey2="amt"
+                      data={ecData}
+                      dataKey="lastReading"
+                      yAxisLabel="DO"
                     />
                   </div>
                 </Paper>
               </div>
               <div>
                 <Paper elevation={3} style={{ padding: "16px" }}>
-                  <Typography variant="h6">Chart 4</Typography>
+                  <Typography variant="h6">TDS (ppm)</Typography>
                   <div style={{ marginTop: "16px" }}>
-                    <LineChartComponent
-                      data={data}
-                      dataKey1="amt"
-                      dataKey2="uv"
-                    />
+                    <Typography variant="subtitle1">
+                      This is a work in progress
+                    </Typography>
+                    <Typography variant="subtitle1">
+                      Will be added in next release
+                    </Typography>
                   </div>
                 </Paper>
               </div>
@@ -118,7 +144,7 @@ const Dashboard = () => {
               justifyContent: "center", // Center horizontally
               alignItems: "center", // Center vertically
             }}>
-            <Reports />
+            <Reports pH={phData} DO={doData} EC={ecData} />
           </div>
         );
       case "device":
@@ -152,7 +178,7 @@ const Dashboard = () => {
             onClick={handleDrawerToggle}>
             <MenuIcon />
           </IconButton>
-          <Typography variant="h6">Dashboard</Typography>
+          <Typography variant="h6">Trinity Dashboard</Typography>
         </Toolbar>
       </AppBar>
       <DrawerComponent open={drawerOpen} onClose={handleDrawerToggle} />

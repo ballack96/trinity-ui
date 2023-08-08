@@ -1,5 +1,12 @@
 import React from "react";
-import { Drawer, List, ListItem, ListItemIcon, ListItemText } from "@mui/material";
+import {
+  Drawer,
+  List,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
+  Typography,
+} from "@mui/material";
 import InboxIcon from "@mui/icons-material/MoveToInbox";
 import MailIcon from "@mui/icons-material/Mail";
 
@@ -12,9 +19,8 @@ const DrawerComponent = ({ open, onClose }) => {
       open={open}
       onClose={onClose}
       variant="temporary"
-      PaperProps={{ style: { width: drawerWidth } }}
-    >
-      <List>
+      PaperProps={{ style: { width: drawerWidth } }}>
+      {/* <List>
         <ListItem button>
           <ListItemIcon>
             <InboxIcon />
@@ -33,7 +39,9 @@ const DrawerComponent = ({ open, onClose }) => {
           </ListItemIcon>
           <ListItemText primary="Settings" />
         </ListItem>
-      </List>
+      </List> */}
+      <Typography variant="subtitle1">This is a work in progress</Typography>
+      <Typography variant="subtitle1">Will be added in next release</Typography>
     </Drawer>
   );
 };

@@ -8,14 +8,16 @@ import {
 } from "@mui/material";
 import { MapContainer, TileLayer, Marker } from "react-leaflet";
 import "leaflet/dist/leaflet.css"; // Import Leaflet CSS
+import HourglassDisabledIcon from "@mui/icons-material/HourglassDisabled";
+import ClearAllIcon from "@mui/icons-material/ClearAll";
 
-const Reports = () => {
+const Reports = ({ pH, DO, EC }) => {
   const fieldDescriptions = {
     ph: "pH (0 to 14)",
     hardness: "Hardness in mg/L",
     solids: "TDS in ppm",
     chloramines: "Chloramines in ppm",
-    sulfate: "Sulfates dissolved in mg/L",
+    do: "Dissolved Oxygen in mg/L",
     conductivity: "Electrical conductivity in μS/cm",
     organic_carbon: "TOC in ppm",
     trihalomethanes: "Trihalomethanes in μg/L",
@@ -27,28 +29,67 @@ const Reports = () => {
     hardness: "",
     solids: "",
     chloramines: "",
-    sulfate: "",
+    do: "",
     conductivity: "",
     organic_carbon: "",
     trihalomethanes: "",
     turbidity: "",
   });
 
-  const center = [51.505, -0.09]; // Specify your map center
+  const center = [40.044437, -76.506229]; // Specify your map center
+
+  const [centerCoordinates, setCenterCoordinates] = useState(center);
+  const [manualLatitude, setManualLatitude] = useState("");
+  const [manualLongitude, setManualLongitude] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [userLocation, setUserLocation] = useState(null);
+  const [prediction, setPrediction] = useState(null);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setValues((prevValues) => ({ ...prevValues, [name]: value }));
+    if (name === "manualLatitude") {
+      setManualLatitude(value);
+    } else if (name === "manualLongitude") {
+      setManualLongitude(value);
+    } else {
+      setValues((prevValues) => ({ ...prevValues, [name]: value }));
+    }
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    // Handle form submission logic
-    console.log("Form values:", values);
-  };
+    console.log("CHECK THIS OUT +====>>", values);
+    // Prepare the data payload
+    const data = {
+      ph: parseFloat(values.ph),
+      solids: parseFloat(values.do),
+      conductivity: parseFloat(values.conductivity),
+    };
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [userLocation, setUserLocation] = useState(null);
+    // Configure headers
+    const myHeaders = new Headers();
+    myHeaders.append("Content-Type", "application/json");
+
+    // Create the request options
+    const requestOptions = {
+      method: "POST",
+      headers: myHeaders,
+      body: JSON.stringify(data),
+      redirect: "follow",
+    };
+
+    // Make the API call
+    fetch("http://127.0.0.1:5000/predict", requestOptions)
+      .then((response) => response.text())
+      .then((result) => {
+        setPrediction(result.predictions);
+        // Handle the result as needed, e.g., update state or show a message
+      })
+      .catch((error) => {
+        console.log("error", error);
+        // Handle errors, e.g., show an error message
+      });
+  };
 
   // Simulate data loading with a useEffect
   useEffect(() => {
@@ -58,6 +99,7 @@ const Reports = () => {
         (position) => {
           const { latitude, longitude } = position.coords;
           setUserLocation({ latitude, longitude });
+          setCenterCoordinates([latitude, longitude]);
           setIsLoading(false);
         },
         (error) => {
@@ -70,6 +112,28 @@ const Reports = () => {
       setIsLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (userLocation) {
+      setCenterCoordinates([userLocation.latitude, userLocation.longitude]);
+    } else if (manualLatitude && manualLongitude) {
+      setCenterCoordinates([
+        parseFloat(manualLatitude),
+        parseFloat(manualLongitude),
+      ]);
+    }
+  }, [userLocation, manualLatitude, manualLongitude]);
+
+  useEffect(() => {
+    setValues((prevValues) => ({
+      ...prevValues,
+      ph: 7.99,
+      do: 3.03,
+      conductivity: 164,
+    }));
+    setManualLatitude("40.044437"); // Replace with your desired latitude
+    setManualLongitude("-76.506229");
+  }, [pH, DO, EC]);
 
   return (
     <div style={{ display: "flex", height: "100%" }}>
@@ -128,7 +192,7 @@ const Reports = () => {
         ) : (
           <div style={{ width: "100%", height: "50%" }}>
             <MapContainer
-              center={center}
+              center={centerCoordinates} // Use the calculated center coordinates
               zoom={13}
               style={{ width: "100%", height: "100%" }}>
               <TileLayer
@@ -136,7 +200,56 @@ const Reports = () => {
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               />
               <Marker position={center} />
+              {userLocation && (
+                <Marker
+                  position={[userLocation.latitude, userLocation.longitude]}
+                />
+              )}
+              {manualLatitude && manualLongitude && (
+                <Marker
+                  position={[
+                    parseFloat(manualLatitude),
+                    parseFloat(manualLongitude),
+                  ]}
+                />
+              )}
             </MapContainer>
+            <div style={{ marginTop: "10px" }}>
+              <TextField
+                label="Latitude"
+                value={manualLatitude}
+                onChange={(e) => setManualLatitude(e.target.value)}
+                fullWidth
+                margin="dense"
+                type="number"
+                inputProps={{ step: "any" }}
+              />
+              <TextField
+                label="Longitude"
+                value={manualLongitude}
+                onChange={(e) => setManualLongitude(e.target.value)}
+                fullWidth
+                margin="dense"
+                type="number"
+                inputProps={{ step: "any" }}
+              />
+            </div>
+            <br></br>
+            <Typography
+              variant="subtitle1"
+              align="center"
+              style={{ color: "red" }}>
+              Note: This is a preliminary model:
+            </Typography>
+            {prediction === 0 ? (
+              <Typography variant="body1" color="error">
+                It fails
+              </Typography>
+            ) : prediction === 1 ? (
+              <Typography variant="body1" color="success">
+                It passes
+              </Typography>
+            ) : null}
           </div>
         )}
       </Paper>

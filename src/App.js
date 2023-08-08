@@ -1,11 +1,16 @@
-import React from 'react';
+import React, { useState } from "react";
 import Dashboard from "./components/Dashboard";
+import Login from "./components/Login";
 
 function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  const handleLogin = () => {
+    setIsLoggedIn(true);
+  };
+
   return (
-    <div>
-      <Dashboard />
-    </div>
+    <div>{isLoggedIn ? <Dashboard /> : <Login onLogin={handleLogin} />}</div>
   );
 }
 
